@@ -11,3 +11,6 @@ These corrections are experimental and require physical testing.
 
 ## Build
 Open this repository in Android Studio, using JDK 17, Gradle 8.9 and Android SDK 35. Or run `gradle :app:assembleDebug`. GitHub Actions builds the checked-in source directly and uploads AirFloat-v0.3-APK. The older compressed source archive and APKs are retained for history.
+
+## v0.4
+Adaptive quaternion smoothing, display-frame callbacks and saved motion stabilisation slider (default 45%). Experimental; physical testing required.
