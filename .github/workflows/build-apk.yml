@@ -10,34 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract AirFloat Android source
-        run: tar -xJf airfloat-src.tar.xz
-      - name: Apply v0.3 anchoring corrections
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('app/src/main/java/com/airfloat/app/MirrorService.java')
-          s=p.read_text()
-          old='y=(float)(-focal*v[2]/-v[3]);'
-          assert old in s
-          s=s.replace(old,'y=(float)(0.65*focal*v[2]/-v[3]);')
-          assert 'texture.setRotation(-r)' in s
-          s=s.replace('texture.setRotation(-r)','texture.setRotation(r)')
-          # Keep the capture TextureView at a constant size; scale its entire
-          # rendered surface instead of changing its buffer dimensions.
-          s=s.replace('texture.setSurfaceTextureListener', 'root.setClipChildren(false);texture.setSurfaceTextureListener')
-          start=s.index(' void layout(){')
-          end=s.index(' @Override public void onDestroy()',start)
-          s=s[:start]+''' void layout(){if(root==null||texture==null||prefs==null||w<=0||h<=0||root.getWidth()==0||root.getHeight()==0)return;float scale=Math.max(.1f,Math.min(1f,prefs.getFloat("scale",.8f)));float fit=Math.min(root.getWidth()/(float)w,root.getHeight()/(float)h);int x=Math.max(1,Math.round(w*fit)),y=Math.max(1,Math.round(h*fit));ViewGroup.LayoutParams old=texture.getLayoutParams();if(old.width!=x||old.height!=y)texture.setLayoutParams(new FrameLayout.LayoutParams(x,y,Gravity.CENTER));texture.setScaleX(scale);texture.setScaleY(scale);}
-          '''+s[end:]
-          s=s.replace('public void onSurfaceTextureSizeChanged(SurfaceTexture t,int x,int y){}','public void onSurfaceTextureSizeChanged(SurfaceTexture t,int x,int y){t.setDefaultBufferSize(w,h);}')
-          p.write_text(s)
-          a=p.with_name('MainActivity.java')
-          t=a.read_text().replace('size.setMax(80);size.setProgress(60);','size.setMax(90);size.setProgress(Math.round((getSharedPreferences("settings",0).getFloat("scale",.8f)-.1f)*100));').replace('.2f+p/100f','.1f+p/100f')
-          a.write_text(t)
-          g=Path('app/build.gradle')
-          g.write_text(g.read_text().replace('versionCode 2; versionName \'0.2\'','versionCode 3; versionName \'0.3\''))
-          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

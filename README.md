@@ -1,2 +1,13 @@
-# Airfloat
-Android floaty screen mirroring for xreal air 2 pro
+# AirFloat v0.3
+
+Experimental Android screen mirroring for XREAL Air 2 Pro via direct USB-C, with 3DoF anchoring, smooth follow, fixed mode, recentering and panel size adjustment.
+
+## v0.3
+- Reverse pitch and roll compensation; reduce vertical gain to 65%.
+- Scale the whole panel from 10–100% independently of capture buffer size.
+- Restore the saved panel size.
+
+These corrections are experimental and require physical testing.
+
+## Build
+Open this repository in Android Studio, using JDK 17, Gradle 8.9 and Android SDK 35. Or run `gradle :app:assembleDebug`. GitHub Actions builds the checked-in source directly and uploads AirFloat-v0.3-APK. The older compressed source archive and APKs are retained for history.

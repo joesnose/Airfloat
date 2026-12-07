@@ -1,0 +1,12 @@
+package com.airfloat.app;
+import java.util.zip.CRC32;
+final class Pose {
+ static int u(byte[] b,int i){return b[i]&255;} static int u16(byte[] b,int i){return u(b,i)|(u(b,i+1)<<8);} static long u32(byte[] b,int i){return (long)u16(b,i)|((long)u16(b,i+2)<<16);} static int i24(byte[] b,int i){return (u(b,i)|(u(b,i+1)<<8)|(u(b,i+2)<<16))<<8>>8;}
+ static byte[] command(boolean start){byte[] b={(byte)170,0,0,0,0,4,0,25,(byte)(start?1:0)};CRC32 c=new CRC32();c.update(b,5,4);long v=c.getValue();for(int i=0;i<4;i++)b[i+1]=(byte)(v>>(8*i));return b;}
+ static double[] decode(byte[] b,int n){if(n!=64||u(b,0)!=1||u(b,1)!=2||u32(b,14)==0||u32(b,29)==0)return null;double g=Math.PI/180*u16(b,12)/u32(b,14),a=9.81*u16(b,27)/u32(b,29);return new double[]{i24(b,18)*g,i24(b,21)*g,i24(b,24)*g,i24(b,33)*a,i24(b,36)*a,i24(b,39)*a};}
+ double[] q={1,0,0,0},anchor=q.clone(),bias=new double[3]; int samples; long last; boolean ready;
+ static double[] mul(double[] a,double[] b){return new double[]{a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]};}
+ static double[] inv(double[] a){return new double[]{a[0],-a[1],-a[2],-a[3]};} static double norm(double[] a){double n=0;for(double v:a)n+=v*v;return Math.sqrt(n);} static double[] unit(double[] a){double n=norm(a);if(n>0)for(int i=0;i<a.length;i++)a[i]/=n;return a;}
+ synchronized void update(double[] s,long now){double dt=(now-last)*1e-9;last=now;double[] g={s[0],s[2],-s[1]},a={s[3],s[5],-s[4]};if(!ready){if(norm(g)>.15||Math.abs(norm(a)-9.81)>1.5){samples=0;bias=new double[3];return;}for(int i=0;i<3;i++)bias[i]+=g[i];if(++samples>=500){for(int i=0;i<3;i++)bias[i]/=samples;ready=true;gravity=unit(a);anchor=q.clone();}return;}if(dt<=0||dt>.05)return;for(int i=0;i<3;i++)g[i]-=bias[i];if(Math.abs(norm(a)-9.81)<1.0){a=unit(a);double[] p=mul(mul(inv(q),new double[]{0,gravity[0],gravity[1],gravity[2]}),q);g[0]+=.5*(a[1]*p[3]-a[2]*p[2]);g[1]+=.5*(a[2]*p[1]-a[0]*p[3]);g[2]+=.5*(a[0]*p[2]-a[1]*p[1]);}double n=norm(g),t=n*dt/2;if(n>1e-9){double k=Math.sin(t)/n;q=unit(mul(q,new double[]{Math.cos(t),g[0]*k,g[1]*k,g[2]*k}));}}
+ double[] gravity={0,1,0}; synchronized void center(){anchor=q.clone();} synchronized boolean isReady(){return ready;} synchronized double[] relative(boolean follow){if(follow){double dot=0;for(int i=0;i<4;i++)dot+=anchor[i]*q[i];for(int i=0;i<4;i++)anchor[i]=.98*anchor[i]+.02*(dot<0?-q[i]:q[i]);unit(anchor);}return mul(inv(q),anchor);}
+}
