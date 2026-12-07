@@ -17,3 +17,6 @@ Adaptive quaternion smoothing, display-frame callbacks and saved motion stabilis
 
 ## v0.5
 Discover XREAL USB devices by vendor and compatible IMU endpoint pair instead of a single product/interface ID. USB and display diagnostics added. 120 Hz compatibility requires hardware verification; existing tracking unchanged.
+
+## v0.6
+Experimental external display mode selection, supported mode diagnostics, USB retry while presentation remains active, 60 Hz fallback request after sensor loss, conservative stationary gyro bias adaptation. Android may ignore mode requests; reconnect may require restarting mirroring or granting USB permission again.
