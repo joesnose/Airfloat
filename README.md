@@ -14,3 +14,6 @@ Open this repository in Android Studio, using JDK 17, Gradle 8.9 and Android SDK
 
 ## v0.4
 Adaptive quaternion smoothing, display-frame callbacks and saved motion stabilisation slider (default 45%). Experimental; physical testing required.
+
+## v0.5
+Discover XREAL USB devices by vendor and compatible IMU endpoint pair instead of a single product/interface ID. USB and display diagnostics added. 120 Hz compatibility requires hardware verification; existing tracking unchanged.

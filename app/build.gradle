@@ -1,4 +1,4 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.airfloat.app'; compileSdk 35
- defaultConfig { applicationId 'com.airfloat.app'; minSdk 26; targetSdk 34; versionCode 4; versionName '0.4' }
+ defaultConfig { applicationId 'com.airfloat.app'; minSdk 26; targetSdk 34; versionCode 5; versionName '0.5' }
 }
