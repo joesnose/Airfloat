@@ -20,3 +20,6 @@ Discover XREAL USB devices by vendor and compatible IMU endpoint pair instead of
 
 ## v0.6
 Experimental external display mode selection, supported mode diagnostics, USB retry while presentation remains active, 60 Hz fallback request after sensor loss, conservative stationary gyro bias adaptation. Android may ignore mode requests; reconnect may require restarting mirroring or granting USB permission again.
+
+## v0.7
+Gaming mode limits tracking smoothing to 15%, selectable capture resolution (restart required), optional capture update FPS/UI callback rate/reported external Hz and maximum capture gap overlay. Capture update counts are not proof of unique game frames or physical scanout. Retains TextureView renderer and Android refresh mode requests.
